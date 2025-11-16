@@ -1,0 +1,29 @@
+
+services:
+  postgres:
+    image: postgres:15.10
+    container_name: anbima_sql
+    env_file:
+      - .env
+    ports:
+      - "5444:5432"
+    volumes: 
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+
+  python:
+    build: 
+      context: ./DockerPy
+      dockerfile: Dockerfile
+    image: anbima_python
+    container_name: anbima_python
+    ports:
+      - "5000:5000"
+    depends_on:
+      - postgres
+    restart: unless-stopped
+        
+
+volumes:
+  postgres_data:
