@@ -11,7 +11,7 @@ log = logging.getLogger(__name__)
 def data_processing(dfs: list, reference_date: str):
 
     log.info("method called.")
-    assert len(dfs) == 2
+    assert len(dfs) == 3
 
     # CLEANING THE TABLE TO GET ONLY RELEVANT DATA;
     cols = ['codigo_selic', 'data_emissao', 'data_vencimento', 'tx_compra', 'tx_venda', 'tx_indicativa', 'pu','min_d0', 'max_d0', 'min_d1', 'max_d1']

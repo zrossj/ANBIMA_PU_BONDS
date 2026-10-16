@@ -1,15 +1,16 @@
-FROM python:3.11-alpine AS builder
+FROM python:3.11-slim AS builder
 
 
 WORKDIR /app
 
 
-RUN apk add --no-cache \
+RUN apt-get update && \
+    apt-get install -y \
     gcc \
     g++ \
-    musl-dev \
     libffi-dev \
     make
+
 
 COPY requirements.txt .
 
@@ -19,27 +20,19 @@ RUN pip install --upgrade pip && \
 
 # BUILDER PART
 
-FROM python:3.11-alpine 
+FROM python:3.11-slim
 
 WORKDIR /app
 
 ENV TZ=America/Sao_Paulo
 ENV DISPLAY=:99
 
-RUN apk add --no-cache \
-    firefox \
-    dbus \
-    ttf-freefont \
-    xorg-server \
-    xf86-video-vesa \
-    bash \
+RUN apt-get update && \
+    apt-get install -y \
+    firefox-esr \
+    tzdata \
     curl \
-    unzip \
-    xvfb-run \
-    su-exec \
-    libjpeg \
-    libpng \
-    tzdata
+    xvfb
 
 COPY --from=builder /wheels /wheels
 RUN pip install --no-cache-dir /wheels/*

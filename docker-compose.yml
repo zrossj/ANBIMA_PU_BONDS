@@ -2,7 +2,7 @@
 services:
   postgres:
     image: postgres:15.10
-    container_name: anbima_sql
+    container_name: sql_anbima
     env_file:
       - .env
     ports:
@@ -17,7 +17,7 @@ services:
       context: ./DockerPy
       dockerfile: Dockerfile
     image: anbima_python
-    container_name: anbima_python
+    container_name: python_anbima
     ports:
       - "5000:5000"
     depends_on:

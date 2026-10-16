@@ -1,26 +1,26 @@
 from sqlalchemy import text, create_engine
 import pandas as pd
-from app.properties import AppProperties
+from dotenv import load_dotenv
 import logging
+import os
 
 
 log = logging.getLogger(__name__)
-
+load_dotenv()
 
 
 def put_DB(df: pd.DataFrame):
 
     log.info('Method called')
 
-    ppt = AppProperties()
+    
 
     # parameters for db conection
-    user = ppt.p.get('user').data
-    password = ppt.p.get('password').data
-    host = ppt.p.get('host').data
-    port = ppt.p.get('port').data
-    database = ppt.p.get('db').data
-
+    user = os.getenv('user')
+    password = os.getenv('password')
+    host = os.getenv('host')
+    port = os.getenv('port')
+    database = os.getenv('db')
 
     uri = f'postgresql+psycopg2://{user}:{password}@{host}:{port}/{database}'
 
@@ -86,6 +86,7 @@ def put_DB(df: pd.DataFrame):
             
 
         except Exception as e:
+            log.exception(f"dataset that was attempt to be inserted on db: {df}")
             log.exception(f"data was not inserted into the database. Error: {str(e)}")
 
     log.info('fully executed.')

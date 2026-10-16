@@ -28,7 +28,24 @@ Quando a Flask API recebe um POST devido, o container em Python executa um scrip
 COMO RODAR:
 
 1. pip install -r requirements.txt --> para instalar as dependencias locais.
-2. Configure os arquivos .env_empty e application.properties_empty. Eles devem conter variaveis como usuario, senha, nome do banco de dados etc. Após preencher os valores, remova do nome o "_empty" e salve.
+2. Configure os arquivos .env para especificar as seguintes variaveis (banco de dados e driver do selenium): 
+
+/DockerPy/.env
+    selenium_path = /usr/local/bin/geckodriver 
+    user = 
+    password = 
+    db = 
+    host = 
+    port = 5432
+
+.env root:
+    db_host = localhost
+    db_port = 
+    POSTGRES_USER = 
+    POSTGRES_PASSWORD = 
+    db_database = 
+    db_port_localhost_to_container = 5444
+
 3. Use o comando <docker-compose up --build -d> para construir as images do python e inicializar os containers (Python e Postgres); 
 4. Com os containers inicializados, chame o script 'post.py' -> ele enviará um post para o webhook no container para executar o script principal;
 5. Após a execução, você pode acessar o banco de dados no container para verificar se a tabela foi criada: use <docker exec -it tesourdireto_postgres psql -U foo> para acessar o container do Postgres ou execute o notebook 'query_db' que irá ler da base de dados e transformar em um DataFrame.

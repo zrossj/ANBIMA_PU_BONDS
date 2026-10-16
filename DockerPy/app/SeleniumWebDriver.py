@@ -6,14 +6,16 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from bs4 import BeautifulSoup
 import logging
-from app.properties import AppProperties
+from dotenv import load_dotenv
 import time
+import os
 
 
 log = logging.getLogger(__name__)
 log.info("method called\n")
 
-ppt = AppProperties()
+load_dotenv()
+
 
 
 # This class will execute selenium and get data for bs4; 
@@ -22,7 +24,7 @@ class SeleniumWebDriver:
     def __init__(self):
 
         try:
-            self.selenium_path = ppt.p.get('selenium_path').data
+            self.selenium_path = os.getenv('selenium_path')
             service = Service(self.selenium_path)
             self.driver=webdriver.Firefox(service = service)        
             self.driver.maximize_window()
@@ -45,7 +47,7 @@ class SeleniumWebDriver:
         reference_date = self.driver.find_element(By.CSS_SELECTOR, '.form_data').get_attribute('value')
 
         ### 1. click search button to load data from last available date; 
-        search_btn = 'body > table:nth-child(3) > tbody:nth-child(1) > tr:nth-child(1) > td:nth-child(1) > div:nth-child(1) > table:nth-child(1) > tbody:nth-child(1) > tr:nth-child(2) > td:nth-child(1) > div:nth-child(1) > form:nth-child(7) > div:nth-child(2) > table:nth-child(5) > tbody:nth-child(1) > tr:nth-child(1) > td:nth-child(1)'
+        search_btn = 'body > table:nth-child(3) > tbody:nth-child(1) > tr:nth-child(1) > td:nth-child(1) > div:nth-child(1) > table:nth-child(1) > tbody:nth-child(1) > tr:nth-child(2) > td:nth-child(1) > div:nth-child(1) > form:nth-child(8) > div:nth-child(2) > table:nth-child(5) > tbody:nth-child(1) > tr:nth-child(1) > td:nth-child(1) > img:nth-child(1)'
         try: 
             button = WebDriverWait(self.driver, 10).until(
                 EC.element_to_be_clickable((By.CSS_SELECTOR, search_btn))
@@ -75,7 +77,24 @@ class SeleniumWebDriver:
         time.sleep(2)
         page_source_2 = self.driver.page_source
 
-        return {'page_source': page_source_1 + page_source_2, 
+        ### LFT PRICES 
+        css_selector = 'body > table > tbody > tr > td > div > center > table > tbody > tr > td > a:nth-child(3)'
+
+        try:
+            lft_obj = WebDriverWait(self.driver, 10).until(
+                EC.visibility_of_element_located((By.CSS_SELECTOR, css_selector))
+            )
+            self.driver.execute_script("arguments[0].scrollIntoView({behavior: 'smooth', block: 'center'});", lft_obj)
+            time.sleep(2)
+            
+            lft_obj.click()
+
+        except Exception as e:
+            return f'error: {str(e)}'
+        time.sleep(2)
+        page_source_3 = self.driver.page_source
+        
+        return {'page_source': page_source_1 + page_source_2 + page_source_3,
                 'reference_date': reference_date}
 
 
@@ -85,6 +104,7 @@ class SeleniumWebDriver:
 
 
         self.page_source_database = self._get_webpage_data_(link)
+        log.info("look\n", self.page_source_database)
         assert isinstance(self.page_source_database, dict), "get_webpage_data failed"
         
         self.reference_date = self.page_source_database['reference_date']

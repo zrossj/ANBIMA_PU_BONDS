@@ -25,5 +25,5 @@ df_raw = load_tables_pandas(html_tables_and_date['tables'])
 df = data_processing(df_raw, html_tables_and_date['reference_date'])
 put_DB(df)
 
-
+print("All process completed successfully")
 log.info('\n***END***')
